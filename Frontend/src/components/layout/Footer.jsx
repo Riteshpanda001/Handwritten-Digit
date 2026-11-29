@@ -52,7 +52,6 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>&copy; {new Date().getFullYear()} Handwritten Digit AI. All rights reserved.</span>
-          <span className="mono">PyTorch CNN • FastAPI REST • React 19</span>
         </div>
       </div>
     </footer>
