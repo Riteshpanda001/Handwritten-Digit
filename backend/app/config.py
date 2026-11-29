@@ -8,10 +8,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Handwritten Digit Classifier API"
     API_V1_STR: str = "/api/v1"
-    DATABASE_URL: str = "sqlite:///./predictions.db"
-    
     # Path settings
     BASE_DIR: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    DATABASE_URL: str = f"sqlite:///{os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'predictions.db').replace(chr(92), '/')}"
     MODEL_PATH: str = os.path.join(BASE_DIR, "models", "digit_classifier.pt")
     UPLOAD_DIR: str = os.path.join(BASE_DIR, "uploads")
     ARCHIVE_DIR: str = os.path.join(os.path.dirname(BASE_DIR), "archive")

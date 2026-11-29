@@ -72,8 +72,4 @@ def root():
 
 @app.get("/health", tags=["Root"])
 def health():
-    return {
-        "status": "healthy",
-        "model_loaded": ModelLoader.is_loaded(),
-        "device": str(ModelLoader.get_device())
-    }
+    return health_routes.health_check()
