@@ -24,8 +24,20 @@ class DigitPredictor:
             artifacts_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "artifacts")
 
         self.artifacts_dir = os.path.abspath(artifacts_dir)
-        self.classical_predictor = ClassicalMLPredictor(self.artifacts_dir)
-        self.similarity_engine = ImageSimilarityEngine(self.artifacts_dir)
+        self._classical_predictor = None
+        self._similarity_engine = None
+
+    @property
+    def classical_predictor(self) -> ClassicalMLPredictor:
+        if self._classical_predictor is None:
+            self._classical_predictor = ClassicalMLPredictor(self.artifacts_dir)
+        return self._classical_predictor
+
+    @property
+    def similarity_engine(self) -> ImageSimilarityEngine:
+        if self._similarity_engine is None:
+            self._similarity_engine = ImageSimilarityEngine(self.artifacts_dir)
+        return self._similarity_engine
 
     def predict(self, tensor_input: torch.Tensor) -> Dict[str, Any]:
         """

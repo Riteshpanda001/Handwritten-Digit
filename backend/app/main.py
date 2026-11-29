@@ -5,10 +5,15 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from app.config import settings
 from app.database.connection import init_db
 from app.ml.model_loader import ModelLoader
 from app.api.routes import health_routes, prediction_routes, model_routes, history_routes
+
+limiter = Limiter(key_func=get_remote_address)
 
 
 # Initialize database tables
@@ -38,11 +43,17 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 # CORS middleware for frontend communication
+cors_origins = settings.cors_origins
+allow_credentials = "*" not in cors_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=cors_origins,
+    allow_credentials=allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -60,4 +71,13 @@ def root():
         "title": settings.PROJECT_NAME,
         "docs_url": "/docs",
         "api_prefix": settings.API_V1_STR
+    }
+
+
+@app.get("/health", tags=["Root"])
+def health():
+    return {
+        "status": "healthy",
+        "model_loaded": ModelLoader.is_loaded(),
+        "device": str(ModelLoader.get_device())
     }

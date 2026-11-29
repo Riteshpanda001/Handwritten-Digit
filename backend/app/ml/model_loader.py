@@ -32,9 +32,15 @@ class ModelLoader:
         model = DigitCNN(num_classes=10)
         
         if os.path.exists(model_path):
-            state_dict = torch.load(model_path, map_location=cls._device)
-            model.load_state_dict(state_dict)
-            logger.info(f"Successfully loaded model state_dict from {model_path}")
+            try:
+                state_dict = torch.load(model_path, map_location=cls._device, weights_only=True)
+                model.load_state_dict(state_dict)
+                logger.info(f"Successfully loaded model state_dict from {model_path}")
+            except Exception as e:
+                logger.error(
+                    f"Failed to load PyTorch model weights from {model_path}: {e}. "
+                    "Using randomly initialized fallback weights."
+                )
         else:
             logger.warning(f"Model file {model_path} not found. Using randomly initialized model weights.")
 

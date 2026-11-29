@@ -11,16 +11,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
+# Install Python dependencies using CPU-only PyTorch to minimize image size and RAM usage
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
-# Copy backend application and ML model files
+# Copy backend application and ML artifacts
 COPY . .
 
-# Render provides the PORT environment variable
+# Render dynamically sets PORT at runtime
 EXPOSE 10000
 
-# Start FastAPI
+# Start FastAPI bound to Render $PORT
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]

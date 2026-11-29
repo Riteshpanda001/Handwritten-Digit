@@ -15,7 +15,17 @@ class ImageSimilarityEngine:
     def __init__(self, artifacts_dir: str):
         self.artifacts_dir = artifacts_dir
         self.templates_file = os.path.join(self.artifacts_dir, "digit_templates.npy")
-        self.templates = self._load_or_create_templates()
+        self._templates = None
+
+    @property
+    def templates(self) -> np.ndarray:
+        if self._templates is None:
+            self._templates = self._load_or_create_templates()
+        return self._templates
+
+    @templates.setter
+    def templates(self, val: np.ndarray):
+        self._templates = val
 
     def _load_or_create_templates(self) -> np.ndarray:
         """Loads canonical 10x28x28 prototype templates or initializes standard digit templates."""

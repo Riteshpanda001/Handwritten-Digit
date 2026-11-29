@@ -16,6 +16,19 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = os.path.join(BASE_DIR, "uploads")
     ARCHIVE_DIR: str = os.path.join(os.path.dirname(BASE_DIR), "archive")
 
+    # CORS settings
+    ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    @property
+    def cors_origins(self) -> list[str]:
+        if not self.ALLOWED_ORIGINS:
+            return ["http://localhost:5173", "http://127.0.0.1:5173"]
+        return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",") if origin.strip()]
+
+    # Upload and rate limit settings
+    MAX_UPLOAD_SIZE_MB: int = 5
+    RATE_LIMIT_PREDICT: str = "60/minute"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

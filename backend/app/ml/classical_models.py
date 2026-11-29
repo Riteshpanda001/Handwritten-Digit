@@ -29,11 +29,12 @@ class ClassicalMLPredictor:
         self.svm = None
         self.knn = None
         self.rf = None
-
-        self._ensure_models_loaded()
+        self._models_loaded = False
 
     def _ensure_models_loaded(self):
         """Loads models from disk if available, otherwise initializes lightweight trained models."""
+        if self._models_loaded:
+            return
         if os.path.exists(self.svm_path):
             try:
                 self.svm = joblib.load(self.svm_path)
@@ -55,6 +56,8 @@ class ClassicalMLPredictor:
         # If any model is missing, fit quick baseline models on synthetic/MNIST subset
         if self.svm is None or self.knn is None or self.rf is None:
             self.train_and_save_models()
+
+        self._models_loaded = True
 
     def train_and_save_models(self, X_train: np.ndarray = None, y_train: np.ndarray = None):
         """Fits SVM, KNN, and Random Forest classifiers on training data and saves serialized estimators."""
@@ -98,6 +101,7 @@ class ClassicalMLPredictor:
         Executes simultaneous predictions across SVM, KNN, and Random Forest.
         Input image_2d shape: (28, 28) or (1, 28, 28) with values in range [0, 1] or [0, 255].
         """
+        self._ensure_models_loaded()
         flat_input = np.array(image_2d, dtype=np.float32).reshape(1, -1)
         if flat_input.max() > 1.0:
             flat_input = flat_input / 255.0

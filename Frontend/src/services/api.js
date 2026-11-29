@@ -1,4 +1,14 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+export const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
+
+/**
+ * Derives the interactive Swagger documentation URL from the API base URL.
+ * E.g., 'https://backend.onrender.com/api/v1' -> 'https://backend.onrender.com/docs'
+ */
+export function getDocsUrl() {
+  const rootUrl = BASE_URL.replace(/\/api(\/v\d+)?\/?$/i, '');
+  return `${rootUrl}/docs`;
+}
 
 export async function request(endpoint, options = {}) {
   const url = `${BASE_URL}${endpoint}`;

@@ -1,6 +1,7 @@
 import React from 'react';
 import './Footer.css';
 import logoIcon from '../../assets/logo/handwritten-digit-icon.svg';
+import { getDocsUrl } from '../../services/api';
 
 export default function Footer() {
   return (
@@ -42,7 +43,7 @@ export default function Footer() {
           <div>
             <h4 className="footer-heading">Resources</h4>
             <ul className="footer-links">
-              <li><a href="http://localhost:8000/docs" target="_blank" rel="noreferrer" className="footer-link">FastAPI Swagger Docs</a></li>
+              <li><a href={getDocsUrl()} target="_blank" rel="noreferrer" className="footer-link">FastAPI Swagger Docs</a></li>
               <li><a href="#" className="footer-link">GitHub Repository</a></li>
               <li><a href="#" className="footer-link">Docker Deployment</a></li>
               <li><a href="#" className="footer-link">Model Checkpoints</a></li>
