@@ -8,15 +8,6 @@ export default function ModelPreview() {
   const confidence = 99.95;
   const probabilities = [0.01, 99.95, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01];
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    drawSampleDigit(ctx);
-  }, []);
-
   const drawSampleDigit = (ctx) => {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, 280, 280);
@@ -33,6 +24,15 @@ export default function ModelPreview() {
     ctx.lineTo(185, 220);
     ctx.stroke();
   };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawSampleDigit(ctx);
+  }, []);
 
   return (
     <section id="demo" className="model-preview-section">

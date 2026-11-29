@@ -53,17 +53,19 @@ export default function Predictor() {
   const [inputPreviewData, setInputPreviewData] = useState(null);
 
   useEffect(() => {
-    checkHealth();
-  }, []);
+    let isMounted = true;
+    getModelInfo()
+      .then(() => {
+        if (isMounted) setApiOnline(true);
+      })
+      .catch(() => {
+        if (isMounted) setApiOnline(false);
+      });
 
-  const checkHealth = async () => {
-    try {
-      await getModelInfo();
-      setApiOnline(true);
-    } catch (e) {
-      setApiOnline(false);
-    }
-  };
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleClear = () => {
     if (mode === 'canvas') {

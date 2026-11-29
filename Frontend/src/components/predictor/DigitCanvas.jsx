@@ -19,7 +19,7 @@ export default function DigitCanvas({
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }, []);
+  }, [canvasRef]);
 
   const getCoordinates = (e) => {
     const canvas = canvasRef.current;

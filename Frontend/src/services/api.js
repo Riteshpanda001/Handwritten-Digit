@@ -35,7 +35,7 @@ export async function request(endpoint, options = {}) {
         if (errorData.detail) {
           errorMsg = typeof errorData.detail === 'string' ? errorData.detail : JSON.stringify(errorData.detail);
         }
-      } catch (e) {
+      } catch {
         // failed parsing json error response
       }
       const error = new Error(errorMsg);
@@ -52,7 +52,7 @@ export async function request(endpoint, options = {}) {
   } catch (error) {
     clearTimeout(timeoutId);
     if (error.name === 'AbortError') {
-      throw new Error('Request timed out. Please check your backend connection.');
+      throw new Error('Request timed out. Please check your backend connection.', { cause: error });
     }
     throw error;
   }

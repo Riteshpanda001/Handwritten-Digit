@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './History.css';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
@@ -8,27 +8,32 @@ import { getPredictionHistory, clearPredictionHistory } from '../services/histor
 
 export default function History() {
   const [records, setRecords] = useState([]);
-  const [totalCount, setTotalCount] = useState(0);
   const [selectedDigit, setSelectedDigit] = useState(null);
   const [loading, setLoading] = useState(true);
   const [clearing, setClearing] = useState(false);
 
-  useEffect(() => {
-    fetchHistory();
-  }, [selectedDigit]);
-
-  const fetchHistory = async () => {
+  const handleDigitChange = (digit) => {
     setLoading(true);
-    try {
-      const data = await getPredictionHistory({ digit: selectedDigit, limit: 100 });
-      setRecords(data.records || []);
-      setTotalCount(data.total_count || 0);
-    } catch (err) {
-      console.error('Failed fetching history:', err);
-    } finally {
-      setLoading(false);
-    }
+    setSelectedDigit(digit);
   };
+
+  useEffect(() => {
+    let isMounted = true;
+    getPredictionHistory({ digit: selectedDigit, limit: 100 })
+      .then((data) => {
+        if (isMounted) setRecords(data.records || []);
+      })
+      .catch((err) => {
+        console.error('Failed fetching history:', err);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedDigit]);
 
   const handleClearHistory = async () => {
     if (!window.confirm('Are you sure you want to clear all logged prediction history?')) {
@@ -37,8 +42,9 @@ export default function History() {
     setClearing(true);
     try {
       await clearPredictionHistory();
-      await fetchHistory();
-    } catch (err) {
+      const data = await getPredictionHistory({ digit: selectedDigit, limit: 100 });
+      setRecords(data.records || []);
+    } catch {
       alert('Failed clearing history from server.');
     } finally {
       setClearing(false);
@@ -62,7 +68,7 @@ export default function History() {
 
           <HistoryFilters
             selectedDigit={selectedDigit}
-            setSelectedDigit={setSelectedDigit}
+            setSelectedDigit={handleDigitChange}
             onClear={handleClearHistory}
             isClearing={clearing}
           />

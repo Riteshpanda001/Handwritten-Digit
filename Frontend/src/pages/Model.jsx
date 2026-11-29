@@ -12,20 +12,22 @@ export default function Model() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchModelInfo();
-  }, []);
+    let isMounted = true;
+    getModelInfo()
+      .then((data) => {
+        if (isMounted) setModelInfo(data);
+      })
+      .catch((err) => {
+        console.error('Failed fetching model info:', err);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
-  const fetchModelInfo = async () => {
-    setLoading(true);
-    try {
-      const data = await getModelInfo();
-      setModelInfo(data);
-    } catch (err) {
-      console.error('Failed fetching model info:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <div className="model-page">

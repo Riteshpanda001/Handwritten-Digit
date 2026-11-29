@@ -16,10 +16,6 @@ from app.api.routes import health_routes, prediction_routes, model_routes, histo
 limiter = Limiter(key_func=get_remote_address)
 
 
-# Initialize database tables
-init_db()
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup actions
