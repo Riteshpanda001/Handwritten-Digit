@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     # Security settings
     ADMIN_TOKEN: Optional[str] = None
 
-    # CORS settings
-    ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # CORS settings (supports comma-separated URLs or wildcard *)
+    ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,*"
 
     @property
     def cors_origins(self) -> list[str]:
