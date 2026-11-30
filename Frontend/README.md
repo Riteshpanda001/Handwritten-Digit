@@ -16,7 +16,7 @@ VITE_API_BASE_URL=http://localhost:8000/api/v1
 ```
 For production (e.g. Vercel):
 ```env
-VITE_API_BASE_URL=https://your-backend.onrender.com/api/v1
+VITE_API_BASE_URL=https://handwritten-digit-fwch.onrender.com/api/v1
 ```
 
 ## Available Scripts
