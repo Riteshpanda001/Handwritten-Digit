@@ -2,7 +2,6 @@
 Canvas processor to convert base64 data URLs from HTML5 canvas into processed digit tensors.
 """
 import base64
-import re
 import torch
 from app.preprocessing.image_processor import ImageProcessor
 

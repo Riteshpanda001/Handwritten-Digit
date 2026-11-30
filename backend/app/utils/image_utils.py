@@ -3,7 +3,6 @@ Utility functions for image validation, saving uploads, size limits, and base64 
 """
 import os
 import uuid
-import base64
 from fastapi import HTTPException
 from app.core.exceptions import InvalidImageFormatException
 from app.core.constants import SUPPORTED_IMAGE_TYPES

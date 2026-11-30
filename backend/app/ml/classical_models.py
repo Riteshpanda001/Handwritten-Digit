@@ -9,7 +9,7 @@ from typing import Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
 
-# Verified benchmark accuracies on MNIST test split
+# Verified benchmark accuracies measured on a 2,000-sample MNIST test subset (to match metrics.json)
 ACTUAL_MODEL_ACCURACIES = {
     "svm": 0.9145,
     "knn": 0.8865,

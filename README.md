@@ -269,7 +269,8 @@ These are plausible visual explanations, not proven causes. With only 77 errors 
 
 ### Prerequisites
 
-- **Python 3.11** (the version used by the Docker image)
+- **Python 3.11** (standardized for production and used by both `backend/Dockerfile` and root `Dockerfile`)
+  > **Note on Python Version:** The production Docker container targets `python:3.11-slim` for maximum stability with PyTorch CPU wheels. Local development is verified and supported on Python 3.11 through Python 3.13.
 - **Node.js 20.19 or newer** and npm (required by the Vite 8 / ESLint 10 toolchain)
 - Git
 

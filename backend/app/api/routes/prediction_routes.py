@@ -5,9 +5,6 @@ import logging
 from typing import Optional
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Request, Header
 from sqlalchemy.orm import Session
-from slowapi import Limiter
-from slowapi.util import get_remote_address
-
 from app.database.connection import get_db
 from app.schemas.prediction_schema import CanvasPredictionRequest, PredictionResponse
 from app.services.prediction_service import PredictionService
@@ -15,18 +12,27 @@ from app.dependencies import get_prediction_service
 from app.utils.image_utils import save_upload_bytes, validate_content_type, validate_image_size
 from app.ml.model_loader import ModelLoader
 from app.config import settings
+from app.core.rate_limit import limiter
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/predict", tags=["Prediction"])
-limiter = Limiter(key_func=get_remote_address)
 
 
 def _ensure_model_available():
     """Validates that the classifier model is loaded and ready for inference."""
     if not ModelLoader.is_loaded():
-        # Attempt just-in-time load if model file exists
-        if settings.MODEL_PATH and ModelLoader.load_model(settings.MODEL_PATH):
-            return
+        # Attempt just-in-time load if model path configured
+        if settings.MODEL_PATH:
+            try:
+                ModelLoader.load_model(settings.MODEL_PATH)
+                if ModelLoader.is_loaded():
+                    return
+            except (FileNotFoundError, RuntimeError) as e:
+                logger.error(f"Failed to load model from {settings.MODEL_PATH}: {e}")
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"Digit classifier model service is currently unavailable. Trained model artifact is not loaded: {e}"
+                )
         raise HTTPException(
             status_code=503,
             detail="Digit classifier model service is currently unavailable. Trained model artifact is not loaded."
@@ -35,7 +41,7 @@ def _ensure_model_available():
 
 @router.post("", response_model=PredictionResponse, summary="Predict Digit from Canvas Base64 Data (Base Route Alias)")
 @router.post("/canvas", response_model=PredictionResponse, summary="Predict Digit from Canvas Base64 Data")
-@limiter.limit(settings.RATE_LIMIT_PREDICT)
+@limiter.limit(lambda: settings.RATE_LIMIT_PREDICT)
 def predict_canvas(
     request: Request,
     payload: CanvasPredictionRequest,
@@ -78,7 +84,7 @@ def predict_canvas(
 
 
 @router.post("/image", response_model=PredictionResponse, summary="Predict Digit from Uploaded Image File")
-@limiter.limit(settings.RATE_LIMIT_PREDICT)
+@limiter.limit(lambda: settings.RATE_LIMIT_PREDICT)
 async def predict_image(
     request: Request,
     file: UploadFile = File(...),

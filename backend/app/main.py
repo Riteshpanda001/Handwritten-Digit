@@ -2,21 +2,19 @@
 FastAPI Main Application Entrypoint.
 """
 import os
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.config import settings
 from app.database.connection import init_db
 from app.ml.model_loader import ModelLoader
+from app.core.rate_limit import limiter
 from app.api.routes import health_routes, prediction_routes, model_routes, history_routes
 
-limiter = Limiter(key_func=get_remote_address)
-
-# Initialize database tables safely
-init_db()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager

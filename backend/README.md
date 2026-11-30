@@ -2,6 +2,8 @@
 
 For full project documentation, architecture, API endpoints, and frontend setup, see the [root README](../README.md).
 
+> **Note on Python Version:** Standardized on **Python 3.11** for Docker and production deployment on Render (`python:3.11-slim`). Local development is verified and supported on Python 3.11–3.13.
+
 ## Backend Commands
 
 From the `backend/` directory:

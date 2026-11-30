@@ -1,7 +1,7 @@
 """
 Database repository for CRUD operations on prediction history logs.
 """
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from app.database.models import PredictionRecord

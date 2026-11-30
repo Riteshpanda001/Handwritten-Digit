@@ -2,7 +2,7 @@
 Handwriting Quality Evaluator analyzing stroke structure, centering, density, and classifier consensus.
 """
 import numpy as np
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 
 class HandwritingQualityEvaluator:

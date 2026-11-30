@@ -3,7 +3,7 @@ Image Similarity Engine comparing user handwritten inputs against benchmark MNIS
 """
 import os
 import numpy as np
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 
 class ImageSimilarityEngine:

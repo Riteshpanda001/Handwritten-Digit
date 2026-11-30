@@ -5,10 +5,10 @@ import os
 import torch
 import torch.nn.functional as F
 import numpy as np
-from typing import Dict, List, Any, Tuple
+from typing import Dict, Any
 
 from app.ml.model_loader import ModelLoader
-from app.ml.class_labels import CLASS_LABELS, DIGIT_NAMES
+from app.ml.class_labels import DIGIT_NAMES
 from app.ml.classical_models import ClassicalMLPredictor
 from app.ml.similarity_engine import ImageSimilarityEngine
 from app.ml.quality_evaluator import HandwritingQualityEvaluator
@@ -45,7 +45,9 @@ class DigitPredictor:
         Returns top digit prediction, PyTorch CNN probabilities, SVM, KNN, Random Forest predictions,
         handwriting quality rating, and image similarity analysis.
         """
-        model = ModelLoader.load_model(self.model_path)
+        model = ModelLoader.get_model()
+        if model is None:
+            model = ModelLoader.load_model(self.model_path)
         device = ModelLoader.get_device()
 
         if tensor_input.dim() == 3:

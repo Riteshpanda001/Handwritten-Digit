@@ -22,5 +22,5 @@ COPY . .
 # Render dynamically sets PORT at runtime
 EXPOSE 10000
 
-# Start FastAPI bound to Render $PORT
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
+# Start FastAPI bound to Render $PORT with proxy headers for reverse-proxy IP forwarding
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --forwarded-allow-ips='*'"]

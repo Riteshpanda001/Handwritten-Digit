@@ -2,6 +2,7 @@
 Application Configuration settings using pydantic_settings.
 """
 import os
+from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +15,9 @@ class Settings(BaseSettings):
     MODEL_PATH: str = os.path.join(BASE_DIR, "models", "digit_classifier.pt")
     UPLOAD_DIR: str = os.path.join(BASE_DIR, "uploads")
     ARCHIVE_DIR: str = os.path.join(os.path.dirname(BASE_DIR), "archive")
+
+    # Security settings
+    ADMIN_TOKEN: Optional[str] = None
 
     # CORS settings
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"

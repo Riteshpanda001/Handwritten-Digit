@@ -35,5 +35,5 @@ def clear_history(
 ):
     """Deletes logged prediction history records for the current session, preventing unsafe shared-database wipes."""
     return history_service.clear_history(
-        db, user_id=None, session_id=x_session_id, allow_global_clear=(x_session_id is None)
+        db, user_id=None, session_id=x_session_id, allow_global_clear=False
     )

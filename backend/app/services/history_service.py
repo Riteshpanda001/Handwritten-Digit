@@ -1,7 +1,7 @@
 """
 History service handling query retrieval and deletion of logged predictions with session isolation.
 """
-from typing import List, Optional, Dict, Any
+from typing import Optional, Dict, Any
 from sqlalchemy.orm import Session
 from app.database.repositories import PredictionRepository
 

@@ -14,14 +14,14 @@ _history_service: Optional[HistoryService] = None
 
 def get_prediction_service() -> PredictionService:
     global _prediction_service
-    if _prediction_service is None:
+    if _prediction_service is None or _prediction_service.predictor.model_path != settings.MODEL_PATH:
         _prediction_service = PredictionService(model_path=settings.MODEL_PATH)
     return _prediction_service
 
 
 def get_model_service() -> ModelService:
     global _model_service
-    if _model_service is None:
+    if _model_service is None or _model_service.model_path != settings.MODEL_PATH:
         _model_service = ModelService(model_path=settings.MODEL_PATH)
     return _model_service
 
