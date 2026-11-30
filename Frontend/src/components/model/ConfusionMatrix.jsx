@@ -1,28 +1,34 @@
 import React from 'react';
 
-export default function ConfusionMatrix({ matrix }) {
-  const defaultMatrix = [
-    [975, 0, 1, 0, 0, 1, 1, 1, 1, 0],
-    [0, 1130, 2, 1, 0, 0, 1, 0, 1, 0],
-    [1, 1, 1025, 1, 1, 0, 0, 2, 1, 0],
-    [0, 0, 1, 1002, 0, 3, 0, 2, 1, 1],
-    [0, 0, 1, 0, 976, 0, 1, 0, 1, 3],
-    [1, 0, 0, 2, 0, 885, 2, 1, 1, 0],
-    [2, 1, 0, 0, 1, 2, 950, 0, 2, 0],
-    [0, 2, 3, 0, 1, 0, 0, 1020, 1, 1],
-    [1, 0, 1, 2, 0, 1, 1, 1, 965, 2],
-    [1, 0, 0, 1, 3, 1, 0, 2, 1, 990]
-  ];
+export default function ConfusionMatrix({ matrix, isLoading }) {
+  if (isLoading) {
+    return (
+      <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem', textAlign: 'center' }}>
+        <p style={{ color: 'var(--text-secondary)' }}>Loading verified model evaluation metrics...</p>
+      </div>
+    );
+  }
 
-  const cm = matrix || defaultMatrix;
+  if (!matrix || !Array.isArray(matrix) || matrix.length !== 10) {
+    return (
+      <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem', textAlign: 'center' }}>
+        <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+          Confusion Matrix Unavailable
+        </h3>
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          Live test evaluation metrics are currently unavailable or not yet generated.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
       <h3 style={{ fontSize: '1.4rem', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-        10x10 Multi-Class Confusion Matrix
+        10x10 Multi-Class Confusion Matrix (MNIST Test Split: 10,000 samples)
       </h3>
       <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
-        Actual Digits (Rows) vs. Predicted Digits (Columns). Diagonal cells represent correct classifications.
+        Actual Digits (Rows) vs. Predicted Digits (Columns). Diagonal cells represent genuine correct classifications evaluated on test data.
       </p>
 
       <div style={{ overflowX: 'auto' }}>
@@ -38,7 +44,7 @@ export default function ConfusionMatrix({ matrix }) {
             </tr>
           </thead>
           <tbody>
-            {cm.map((row, r) => (
+            {matrix.map((row, r) => (
               <tr key={r}>
                 <td style={{ padding: '0.5rem', color: 'var(--interactive-cyan)', fontWeight: 700 }}>{r}</td>
                 {row.map((val, c) => {

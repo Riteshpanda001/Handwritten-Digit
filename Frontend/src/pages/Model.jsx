@@ -52,7 +52,7 @@ export default function Model() {
             <>
               <ModelOverview modelInfo={modelInfo} />
               <MLPipeline modelInfo={modelInfo} />
-              <ConfusionMatrix matrix={modelInfo?.confusion_matrix} />
+              <ConfusionMatrix matrix={modelInfo?.confusion_matrix} isLoading={loading} />
             </>
           )}
         </div>

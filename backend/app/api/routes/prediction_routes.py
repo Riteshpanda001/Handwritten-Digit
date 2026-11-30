@@ -1,7 +1,9 @@
 """
 Prediction endpoints for base64 canvas drawings and file image uploads.
 """
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Request
+import logging
+from typing import Optional
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Request, Header
 from sqlalchemy.orm import Session
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -11,10 +13,24 @@ from app.schemas.prediction_schema import CanvasPredictionRequest, PredictionRes
 from app.services.prediction_service import PredictionService
 from app.dependencies import get_prediction_service
 from app.utils.image_utils import save_upload_bytes, validate_content_type, validate_image_size
+from app.ml.model_loader import ModelLoader
 from app.config import settings
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/predict", tags=["Prediction"])
 limiter = Limiter(key_func=get_remote_address)
+
+
+def _ensure_model_available():
+    """Validates that the classifier model is loaded and ready for inference."""
+    if not ModelLoader.is_loaded():
+        # Attempt just-in-time load if model file exists
+        if settings.MODEL_PATH and ModelLoader.load_model(settings.MODEL_PATH):
+            return
+        raise HTTPException(
+            status_code=503,
+            detail="Digit classifier model service is currently unavailable. Trained model artifact is not loaded."
+        )
 
 
 @router.post("", response_model=PredictionResponse, summary="Predict Digit from Canvas Base64 Data (Base Route Alias)")
@@ -23,6 +39,7 @@ limiter = Limiter(key_func=get_remote_address)
 def predict_canvas(
     request: Request,
     payload: CanvasPredictionRequest,
+    x_session_id: Optional[str] = Header(None, alias="X-Session-ID"),
     db: Session = Depends(get_db),
     prediction_service: PredictionService = Depends(get_prediction_service)
 ):
@@ -30,6 +47,14 @@ def predict_canvas(
     Accepts base64 encoded image string drawn on canvas, performs image normalization
     and auto-centering, and predicts the handwritten digit (0-9).
     """
+    _ensure_model_available()
+
+    if not payload.image_data or not payload.image_data.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Drawing canvas payload is empty. Please draw a digit (0-9) before predicting."
+        )
+
     # Guard against oversized canvas payload
     max_b64_len = int(settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024 * 1.4)
     if len(payload.image_data) > max_b64_len:
@@ -39,9 +64,17 @@ def predict_canvas(
         )
 
     try:
-        return prediction_service.predict_canvas(payload.image_data, db=db, user_id=None)
+        return prediction_service.predict_canvas(payload.image_data, db=db, user_id=None, session_id=x_session_id)
+    except HTTPException:
+        raise
+    except ValueError as val_err:
+        raise HTTPException(status_code=400, detail=str(val_err))
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to process canvas prediction: {str(e)}")
+        logger.error(f"Unexpected error processing canvas prediction: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail="An unexpected internal error occurred while processing the digit prediction."
+        )
 
 
 @router.post("/image", response_model=PredictionResponse, summary="Predict Digit from Uploaded Image File")
@@ -49,6 +82,7 @@ def predict_canvas(
 async def predict_image(
     request: Request,
     file: UploadFile = File(...),
+    x_session_id: Optional[str] = Header(None, alias="X-Session-ID"),
     db: Session = Depends(get_db),
     prediction_service: PredictionService = Depends(get_prediction_service)
 ):
@@ -56,18 +90,33 @@ async def predict_image(
     Accepts an uploaded image file (PNG, JPG, BMP, WebP), extracts the digit contour,
     centers and normalizes it to 28x28, and predicts the digit.
     """
+    _ensure_model_available()
+
+    if not file or not file.filename:
+        raise HTTPException(status_code=400, detail="No file was uploaded. Please upload a valid digit image.")
+
     if file.content_type:
         validate_content_type(file.content_type)
-    
+
     file_bytes = await file.read()
     if not file_bytes:
-        raise HTTPException(status_code=400, detail="Uploaded file is empty")
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
     validate_image_size(file_bytes, settings.MAX_UPLOAD_SIZE_MB)
 
     saved_filename = save_upload_bytes(settings.UPLOAD_DIR, file_bytes, file.filename or "digit.png")
 
     try:
-        return prediction_service.predict_image_bytes(file_bytes, filename=saved_filename, db=db, user_id=None)
+        return prediction_service.predict_image_bytes(
+            file_bytes, filename=saved_filename, db=db, user_id=None, session_id=x_session_id
+        )
+    except HTTPException:
+        raise
+    except ValueError as val_err:
+        raise HTTPException(status_code=400, detail=str(val_err))
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to process image file: {str(e)}")
+        logger.error(f"Unexpected error processing image upload: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail="An unexpected internal error occurred while analyzing the uploaded image."
+        )

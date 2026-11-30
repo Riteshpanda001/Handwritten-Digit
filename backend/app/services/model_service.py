@@ -31,9 +31,11 @@ class ModelService:
             except Exception:
                 pass
 
-        accuracy = metrics_data.get("accuracy", 0.992)
-        loss = metrics_data.get("loss", 0.028)
+        accuracy = metrics_data.get("accuracy", 0.9923)
+        loss = metrics_data.get("loss", 0.0232)
         cm = metrics_data.get("confusion_matrix", None)
+        model_comparison = metrics_data.get("model_comparison", None)
+        class_reports = metrics_data.get("class_reports", None)
 
         return {
             "model_name": "DigitClassifierCNN",
@@ -50,6 +52,8 @@ class ModelService:
             "accuracy": accuracy,
             "loss": loss,
             "confusion_matrix": cm,
+            "model_comparison": model_comparison,
+            "class_reports": class_reports,
             "labels": CLASS_LABELS,
         }
 

@@ -17,4 +17,5 @@ class PredictionRecord(Base):
     confidence_scores = Column(JSON, nullable=False)  # Dict[int, float]
     image_filename = Column(String, nullable=True)
     user_id = Column(Integer, nullable=True, index=True)
+    session_id = Column(String, nullable=True, index=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)

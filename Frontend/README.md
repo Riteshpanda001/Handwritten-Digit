@@ -1,16 +1,26 @@
-# React + Vite
+# Handwritten Digit Recognition System - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Modern React 19 single-page application built with Vite 8 for real-time handwritten digit classification, multi-model algorithm comparison, handwriting quality evaluation, and prediction history.
 
-Currently, two official plugins are available:
+## Tech Stack
+- **Framework:** React 19 + Vite 8
+- **Routing:** React Router v7
+- **Pipeline Visualizer:** @xyflow/react
+- **Icons:** Lucide React
+- **Styling:** Custom CSS with Glassmorphism, CSS Variables, and Flexbox/Grid
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Environment Variables
+Create a `.env` file based on `.env.example`:
+```env
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+```
+For production (e.g. Vercel):
+```env
+VITE_API_BASE_URL=https://your-backend.onrender.com/api/v1
+```
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Available Scripts
+- `npm run dev`: Launch Vite local dev server with HMR.
+- `npm run build`: Compile and bundle production assets to `dist/`.
+- `npm run lint`: Run ESLint across the codebase.
+- `npm run preview`: Preview the production build locally.

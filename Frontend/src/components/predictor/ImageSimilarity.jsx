@@ -7,11 +7,8 @@ export default function ImageSimilarity({ similarityData }) {
 
   const topMatchDigit = similarityData.top_match_digit !== undefined ? similarityData.top_match_digit : '?';
   const topSimilarityPercent = similarityData.top_similarity_percentage !== undefined
-    ? similarityData.top_similarity_percentage
-    : 85.0;
-  const overallPercent = similarityData.overall_similarity_percentage !== undefined
-    ? similarityData.overall_similarity_percentage
-    : topSimilarityPercent;
+    ? Number(similarityData.top_similarity_percentage).toFixed(1)
+    : '0.0';
 
   const perDigitList = similarityData.per_digit_similarity || [];
 
@@ -23,12 +20,12 @@ export default function ImageSimilarity({ similarityData }) {
           <span className="similarity-title">Digit Image Similarity Analysis</span>
         </div>
         <span className="similarity-top-badge">
-          <CheckCircle2 size={13} /> {overallPercent}% Match to Prototype {topMatchDigit}
+          <CheckCircle2 size={13} /> {topSimilarityPercent}% Match to Prototype {topMatchDigit}
         </span>
       </div>
 
       <p className="similarity-desc">
-        Structural similarity (Cosine & MSE correlation) comparing input stroke to benchmark MNIST prototype templates (0–9):
+        Structural similarity computed via Cosine Vector Alignment (60%) and Mean Squared Error distance (40%) against canonical MNIST prototype templates (0–9):
       </p>
 
       <div className="similarity-spectrum-grid">

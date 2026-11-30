@@ -1,7 +1,7 @@
 {
   "model_name": "DigitClassifierCNN",
   "framework": "PyTorch 2.0+",
-  "dataset": "MNIST Dataset",
+  "dataset": "MNIST Dataset (60,000 train / 10,000 test)",
   "input_size": "28x28 Grayscale",
   "num_classes": 10,
   "accuracy": 0.9923,
@@ -10,35 +10,43 @@
   "model_comparison": [
     {
       "name": "PyTorch 2D CNN",
-      "type": "Deep Neural Network",
-      "accuracy": 0.992,
-      "accuracy_percent": 99.2,
+      "key": "cnn",
+      "type": "Deep Convolutional Neural Network",
+      "accuracy": 0.9923,
+      "accuracy_percent": 99.23,
+      "test_samples": 10000,
       "inference_time_ms": "< 15 ms",
-      "description": "2 Conv blocks + BatchNorm + MaxPool + Dropout + Dense Layers"
+      "description": "2 Conv blocks with BatchNorm, MaxPool2d, Dropout, and Dense layers"
     },
     {
       "name": "Support Vector Machine (SVM)",
-      "type": "Classical ML (RBF Kernel)",
-      "accuracy": 0.979,
-      "accuracy_percent": 97.9,
-      "inference_time_ms": "< 10 ms",
-      "description": "High-margin hyper-plane separator with RBF Kernel probability scaling"
+      "key": "svm",
+      "type": "Support Vector Machine (SVM)",
+      "accuracy": 0.9145,
+      "accuracy_percent": 91.45,
+      "test_samples": 2000,
+      "inference_time_ms": "< 12 ms",
+      "description": "Classical ML with RBF Kernel and probability calibration"
     },
     {
       "name": "Random Forest Classifier",
-      "type": "Ensemble Learning (100 Trees)",
-      "accuracy": 0.969,
-      "accuracy_percent": 96.9,
-      "inference_time_ms": "< 8 ms",
-      "description": "100 Decision Trees with Gini impurity feature split selection"
+      "key": "random_forest",
+      "type": "Random Forest Classifier",
+      "accuracy": 0.884,
+      "accuracy_percent": 88.4,
+      "test_samples": 2000,
+      "inference_time_ms": "< 12 ms",
+      "description": "Ensemble with 100 Decision Trees and Gini impurity splitting"
     },
     {
       "name": "k-Nearest Neighbors (KNN)",
-      "type": "Instance-based Learning (k=3)",
-      "accuracy": 0.968,
-      "accuracy_percent": 96.8,
+      "key": "knn",
+      "type": "k-Nearest Neighbors (KNN)",
+      "accuracy": 0.8865,
+      "accuracy_percent": 88.65,
+      "test_samples": 2000,
       "inference_time_ms": "< 12 ms",
-      "description": "Euclidean metric distance similarity search with inverse distance weighting"
+      "description": "Instance-based metric search with k=3 and inverse-distance weighting"
     }
   ],
   "confusion_matrix": [

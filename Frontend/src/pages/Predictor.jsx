@@ -14,6 +14,8 @@ import ConfidenceBar from '../components/predictor/ConfidenceBar';
 import ProbabilityChart from '../components/predictor/ProbabilityChart';
 import PredictionActions from '../components/predictor/PredictionActions';
 import AlgorithmComparison from '../components/predictor/AlgorithmComparison';
+import HandwritingQuality from '../components/predictor/HandwritingQuality';
+import ImageSimilarity from '../components/predictor/ImageSimilarity';
 
 import { predictCanvas, predictImage } from '../services/predictionApi';
 import { getModelInfo } from '../services/modelApi';
@@ -47,6 +49,8 @@ export default function Predictor() {
     Array.from({ length: 10 }, (_, d) => ({ digit: d, confidence: 0 }))
   );
   const [algorithmPredictions, setAlgorithmPredictions] = useState(null);
+  const [qualityData, setQualityData] = useState(null);
+  const [similarityData, setSimilarityData] = useState(null);
 
   const [apiOnline, setApiOnline] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -84,6 +88,8 @@ export default function Predictor() {
     setConfidence(0);
     setProbabilities(Array.from({ length: 10 }, (_, d) => ({ digit: d, confidence: 0 })));
     setAlgorithmPredictions(null);
+    setQualityData(null);
+    setSimilarityData(null);
   };
 
   const handleImageUploaded = (dataUrl, fileObj) => {
@@ -130,6 +136,8 @@ export default function Predictor() {
       setConfidence(result.confidence);
       setProbabilities(result.probabilities);
       setAlgorithmPredictions(result.algorithmPredictions);
+      setQualityData(result.handwritingQuality);
+      setSimilarityData(result.imageSimilarity);
 
       setApiOnline(true);
       setIsLoading(false);
@@ -266,9 +274,19 @@ export default function Predictor() {
 
               <ProbabilityChart probabilities={probabilities} topPredicted={prediction} />
 
+              {qualityData && <HandwritingQuality qualityData={qualityData} />}
+
+              {similarityData && <ImageSimilarity similarityData={similarityData} />}
+
               <PredictionActions
                 prediction={prediction}
                 confidence={confidence}
+                extraData={{
+                  probabilities,
+                  algorithmPredictions,
+                  qualityData,
+                  similarityData
+                }}
                 onReset={handleClear}
               />
             </div>

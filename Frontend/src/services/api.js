@@ -2,6 +2,20 @@ const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000
 export const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
 
 /**
+ * Gets or initializes a lightweight anonymous client session UUID stored in localStorage
+ * to isolate user prediction history from shared public databases.
+ */
+export function getSessionId() {
+  if (typeof window === 'undefined' || !window.localStorage) return null;
+  let sid = localStorage.getItem('digit_classifier_session_id');
+  if (!sid) {
+    sid = 'sess_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now().toString(36);
+    localStorage.setItem('digit_classifier_session_id', sid);
+  }
+  return sid;
+}
+
+/**
  * Derives the interactive Swagger documentation URL from the API base URL.
  * E.g., 'https://backend.onrender.com/api/v1' -> 'https://backend.onrender.com/docs'
  */
@@ -12,7 +26,10 @@ export function getDocsUrl() {
 
 export async function request(endpoint, options = {}) {
   const url = `${BASE_URL}${endpoint}`;
+  const sessionId = getSessionId();
+
   const headers = {
+    ...(sessionId ? { 'X-Session-ID': sessionId } : {}),
     ...(options.headers || {})
   };
 

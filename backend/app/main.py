@@ -15,6 +15,9 @@ from app.api.routes import health_routes, prediction_routes, model_routes, histo
 
 limiter = Limiter(key_func=get_remote_address)
 
+# Initialize database tables safely
+init_db()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -25,7 +28,10 @@ async def lifespan(app: FastAPI):
     
     # Pre-load model if weights file exists
     if os.path.exists(settings.MODEL_PATH):
-        ModelLoader.load_model(settings.MODEL_PATH)
+        try:
+            ModelLoader.load_model(settings.MODEL_PATH)
+        except Exception as e:
+            logger.error(f"Failed to initialize model at startup: {e}")
 
     yield
 

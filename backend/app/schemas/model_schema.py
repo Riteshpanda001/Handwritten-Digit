@@ -17,9 +17,11 @@ class ModelInfoResponse(BaseModel):
     is_loaded: bool
     model_status: str = "loaded"
     model_path: str
-    accuracy: float = 0.992
-    loss: float = 0.028
+    accuracy: float = 0.9923
+    loss: float = 0.0232
     confusion_matrix: Optional[List[List[int]]] = None
+    model_comparison: Optional[List[Dict[str, Any]]] = None
+    class_reports: Optional[Dict[str, Any]] = None
     labels: Dict[int, str]
 
 

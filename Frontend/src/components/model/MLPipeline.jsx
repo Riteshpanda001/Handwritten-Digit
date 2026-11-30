@@ -34,6 +34,11 @@ function PipelineCanvas({ modelInfo }) {
   // Synchronize live modelInfo metrics if available
   useEffect(() => {
     if (modelInfo) {
+      const rawAcc = modelInfo.accuracy !== undefined ? modelInfo.accuracy : modelInfo.test_accuracy;
+      const formattedAcc = rawAcc !== undefined
+        ? `${(rawAcc <= 1.0 ? rawAcc * 100 : rawAcc).toFixed(2)}%`
+        : 'Evaluating...';
+
       setNodes((nds) =>
         nds.map((node) => {
           if (node.id === 'node-4') {
@@ -43,7 +48,7 @@ function PipelineCanvas({ modelInfo }) {
                 ...node.data,
                 fields: node.data.fields.map((f) =>
                   f.label === 'Accuracy'
-                    ? { ...f, value: `${(modelInfo.test_accuracy || 99.2).toFixed(2)}%` }
+                    ? { ...f, value: formattedAcc }
                     : f
                 )
               }

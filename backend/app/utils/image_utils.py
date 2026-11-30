@@ -22,9 +22,10 @@ def validate_image_size(file_bytes: bytes, max_mb: int = 5):
 
 
 def save_upload_bytes(upload_dir: str, file_bytes: bytes, original_filename: str) -> str:
-    """Saves raw uploaded image bytes with an LRU cap to prevent disk leaks on container hosts."""
+    """Saves raw uploaded image bytes with a sanitized extension and LRU cap to prevent disk leaks."""
     os.makedirs(upload_dir, exist_ok=True)
-    ext = os.path.splitext(original_filename)[1] or ".png"
+    raw_ext = os.path.splitext(original_filename)[1].lower()
+    ext = raw_ext if raw_ext in [".png", ".jpg", ".jpeg", ".bmp", ".webp"] else ".png"
     unique_filename = f"{uuid.uuid4().hex}{ext}"
     target_path = os.path.join(upload_dir, unique_filename)
     with open(target_path, "wb") as f:
